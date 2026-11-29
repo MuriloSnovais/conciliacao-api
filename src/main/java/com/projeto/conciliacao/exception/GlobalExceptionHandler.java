@@ -27,4 +27,11 @@ public class GlobalExceptionHandler {
                         (a, b) -> a));
         return ResponseEntity.badRequest().body(erros);
     }
+
+        @ExceptionHandler(AuditoriaException.class)
+    public ResponseEntity<Map<String, String>> tratarAuditoria(AuditoriaException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("erro", ex.getMessage()));
+    }
+    
 }
