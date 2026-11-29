@@ -3,6 +3,7 @@ package com.projeto.conciliacao.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.projeto.conciliacao.dto.TransacaoRequest;
 import com.projeto.conciliacao.dto.TransacaoResponse;
@@ -10,21 +11,27 @@ import com.projeto.conciliacao.entity.Transacao;
 import com.projeto.conciliacao.exception.TransacaoDuplicadaException;
 import com.projeto.conciliacao.repository.TransacaoRepository;
 
+import jakarta.persistence.EntityManager;
+
+
 @Service
 public class TransacaoService {
+private final TransacaoRepository repository;
+private final EntityManager entityManager;
 
-    private final TransacaoRepository repository;
+public TransacaoService(TransacaoRepository repository, EntityManager entityManager) {
+    this.repository = repository;
+    this.entityManager = entityManager;
+}
 
-    public TransacaoService(TransacaoRepository repository) {
-        this.repository = repository;
+@Transactional
+public TransacaoResponse cadastrar(TransacaoRequest request) {
+    if (repository.existsByIdentificadorTransacao(request.getIdentificadorTransacao())) {
+        throw new TransacaoDuplicadaException(request.getIdentificadorTransacao());
     }
-
-    public TransacaoResponse cadastrar(TransacaoRequest request) {
-        if (repository.existsByIdentificadorTransacao(request.getIdentificadorTransacao())) {
-            throw new TransacaoDuplicadaException(request.getIdentificadorTransacao());
-        }
-        Transacao salva = repository.save(paraEntity(request));
-        return paraResponse(salva);
+    Transacao salva = repository.saveAndFlush(paraEntity(request));
+    entityManager.refresh(salva);
+    return paraResponse(salva);
     }
 
     public List<TransacaoResponse> listar() {
