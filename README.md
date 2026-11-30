@@ -105,7 +105,7 @@ Limitação conhecida: a duplicidade é avaliada contra toda a base, mas só as 
 Pré-requisitos: Java 17+ (desenvolvido com Java 25), Docker e Docker Compose. Verifique com `java -version`, `docker --version` e `docker compose version`. O Maven não precisa estar instalado (o projeto usa o Maven Wrapper `./mvnw`).
 
 ```bash
-git clone https://github.com/SEU-USUARIO/conciliacao-api.git
+git clone https://github.com/MuriloSnovais/conciliacao-api.git
 cd conciliacao-api
 
 # 1) Senha do banco (arquivo .env, fora do Git)
