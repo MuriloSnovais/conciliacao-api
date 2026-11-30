@@ -10,6 +10,7 @@ import com.projeto.conciliacao.dto.TransacaoResponse;
 import com.projeto.conciliacao.entity.Transacao;
 import com.projeto.conciliacao.exception.TransacaoDuplicadaException;
 import com.projeto.conciliacao.repository.TransacaoRepository;
+import com.projeto.conciliacao.dto.LoteResponse;
 
 import jakarta.persistence.EntityManager;
 
@@ -24,14 +25,21 @@ public TransacaoService(TransacaoRepository repository, EntityManager entityMana
     this.entityManager = entityManager;
 }
 
-@Transactional
-public TransacaoResponse cadastrar(TransacaoRequest request) {
-    if (repository.existsByIdentificadorTransacao(request.getIdentificadorTransacao())) {
-        throw new TransacaoDuplicadaException(request.getIdentificadorTransacao());
+    @Transactional
+    public TransacaoResponse cadastrar(TransacaoRequest request) {
+        if (repository.existsByIdentificadorTransacao(request.getIdentificadorTransacao())) {
+            throw new TransacaoDuplicadaException(request.getIdentificadorTransacao());
+        }
+        Transacao salva = repository.saveAndFlush(paraEntity(request));
+        entityManager.refresh(salva);
+        return paraResponse(salva);
     }
-    Transacao salva = repository.saveAndFlush(paraEntity(request));
-    entityManager.refresh(salva);
-    return paraResponse(salva);
+
+    @Transactional
+    public LoteResponse cadastrarLote(List<TransacaoRequest> requests) {
+        List<Transacao> entidades = requests.stream().map(this::paraEntity).toList();
+        repository.saveAll(entidades);
+        return new LoteResponse(entidades.size());
     }
 
     public List<TransacaoResponse> listar() {
@@ -60,4 +68,5 @@ public TransacaoResponse cadastrar(TransacaoRequest request) {
         r.setSituacaoAuditoria(t.getSituacaoAuditoria());
         return r;
     }
+    
 }
